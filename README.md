@@ -1,32 +1,44 @@
 # EQUILYTICS
 
-End-of-day research for Indian equities. Explore market breadth, follow sector rotation and take a stock idea from screening to trade review.
+An end-of-day research workspace for Indian equities. Follow a market move from the index to an individual stock, then review the trade you planned.
 
-[**Open interactive demo**](https://equilytics-portfolio.pages.dev/dashboard/demo) · [Product tour](https://equilytics-portfolio.pages.dev/)
+[**Explore the interactive demo**](https://equilytics-portfolio.pages.dev/dashboard/demo) · [Website and product tour](https://equilytics-portfolio.pages.dev/)
 
-[![Market overview showing index performance, market breadth and sector rotation in demo mode](assets/market-overview.png)](https://equilytics-portfolio.pages.dev/dashboard/demo)
+The demo runs without a login. It uses **500 fictional securities across 12 sectors**, with **800 trading sessions per security**. Prices, trades and research results are simulated.
 
-## A session in the workspace
+[![EQUILYTICS market dashboard in Demo Mode, showing the Nifty 50 chart, market breadth and sector rotation](assets/market-overview.png)](https://equilytics-portfolio.pages.dev/dashboard/demo)
 
-An index can rise while most of its stocks fall. Start in **Markets** and compare the index return with the advance–decline count. Switch to **Sector Rotation** to see which groups are gaining strength, then open a sector to inspect its constituents.
+## How broad was the rally?
 
-Use the **Screener** to shortlist a stock and check its price history. Set an entry and stop, size a practice position and record a partial exit. The **Trading Journal** keeps the trade history alongside your review.
+A rising index can hide weakness in most of its constituents. EQUILYTICS brings index returns, participation and individual price histories into the same workspace so you can check which stocks actually moved.
 
-The public demo covers **500 fictional securities across 12 sectors**, with 800 chart sessions per security. It uses a fixed simulation. Watchlists, practice trades and notes stay in your browser. Backtests and forward tests illustrate the research workflow and provide no evidence of investment returns.
+| Question | Where to look |
+| --- | --- |
+| Who participated? | Compare advances and declines in **Markets**, inspect constituents in **Sector Explorer**, then replay leadership changes in **Sector Rotation**. |
+| Which ideas deserve a closer look? | Filter unproven setups in the **Screener**, inspect the candles and technical levels in **Stock Research**, and save a shortlist in **Watchlist**. |
+| Did I follow my plan? | Size a practice trade in **Positions**, record a partial exit and review the completed trade in **Trading Journal**. |
+| Would the idea hold up? | Compare historical entries with a random baseline in **Backtests**, follow new signals in **Forward Testing** and draft a question in **Research Log**. |
+
+Your watchlist, practice trades and notes stay in your browser. **Settings** lets you adjust preferences or reset the demo.
+
+## Two ways to run the workspace
+
+**Public demo.** A deterministic Python simulation generates one shared price and volume history. The charts, scanner results and practice books use the same securities. GitHub Actions publishes a static Next.js and TypeScript build to Cloudflare Pages. The demo loads longer chart histories on demand and needs no connection to the private API.
+
+**Private application.** Python stages end-of-day inputs in DuckDB, applies corporate actions and calculates indicators and sector metrics. FastAPI serves the research interface. The frontend uses D3 and Lightweight Charts for interactive analysis. Source code, market datasets, personal records and private research stay outside this repository.
 
 ## Engineering decisions
 
-| Challenge | Implementation |
-| --- | --- |
-| Reproducing a market snapshot | The Python pipeline stages updates in DuckDB and verifies rebuilt tables using row counts and hashes. |
-| Handling historical corrections | Incremental processing saves calculation state between sessions. Changes to earlier prices trigger a replay so later indicators reflect the correction. |
-| Keeping sector comparisons consistent | A stable constituent order prevents small floating-point differences when the same data arrives in different partitions. |
-| Preserving raw inputs | Lossless compression reduced a 17.79 GB archive to 1.30 GB. All 111,974 files were reconstructed and compared byte for byte. |
+**When is yesterday’s state still valid?** A split or bonus issue can change earlier adjusted prices. The incremental pipeline checks a fingerprint of prior inputs and calculation state before resuming. A mismatch triggers historical replay. In isolated tests, I compared incremental output with a full rebuild in both directions, preserving duplicates and excluding only ingestion timestamps.
 
-## Architecture
+**Can the original inputs be recovered?** Lossless compression reduced a historical archive from **17.79 GB to 1.30 GB**, a **92.71%** reduction measured in bytes. I decompressed all **111,974 files** and compared each byte stream with its original.
 
-The private research application uses Python, FastAPI, DuckDB and Parquet. Its Next.js and TypeScript interface uses D3 and Lightweight Charts for interactive analysis.
+**What keeps the demo consistent?** Automated checks reconcile chart prices with sector constituents, moving averages, scanner matches and practice fills. Browser tests follow a stock from screening through position sizing, partial sale, closure and journal review.
 
-The public demo runs as a separate static build on Cloudflare Pages. GitHub Actions publishes the demo without bundling private databases, personal records or research files.
+## Research discipline
 
-[Akshat Sharma](https://github.com/Akshat1322) · This repository documents the project. The application source remains private.
+The private research process records hypotheses and decision criteria before measuring outcomes. It uses information available at the decision date, compares entries with same-day random alternatives and resamples whole months to estimate uncertainty. Reserved evaluation periods are locked against reuse.
+
+The public replays illustrate that workflow. They do not establish investment performance or provide trading recommendations.
+
+[Akshat Sharma](https://github.com/Akshat1322) · Project showcase · Application source is private.
